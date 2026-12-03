@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1a1a1a">
+<title>Pivo počítadlo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #1a1a1a;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+    user-select: none;
+  }
+  h1 { font-size: 20px; font-weight: 600; opacity: .7; }
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .count { font-size: 120px; font-weight: 700; line-height: 1; color: #f5b82e; }
+  .beer {
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: none;
+    background: #f5b82e;
+    color: #1a1a1a;
+    font-size: 72px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #b8860b;
+    transition: transform .05s, box-shadow .05s;
+  }
+  .beer:active { transform: translateY(6px); box-shadow: 0 2px 0 #b8860b; }
+  .label { font-size: 16px; opacity: .6; }
+  .bottom {
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .shot {
+    display: flex; align-items: center; gap: 8px;
+    background: #333; color: #fff;
+    border: none; border-radius: 24px;
+    padding: 10px 18px;
+    font-size: 16px; cursor: pointer;
+  }
+  .shot:active { background: #444; }
+  .shot b { color: #e74c3c; font-size: 18px; }
+  .small {
+    background: none; border: 1px solid #444; color: #aaa;
+    border-radius: 20px; padding: 8px 14px; font-size: 14px; cursor: pointer;
+  }
+  .small:active { background: #333; }
+</style>
+</head>
+<body>
+  <h1>🍺 Počítadlo piv</h1>
+
+  <div class="main">
+    <div class="count" id="beers">0</div>
+    <button class="beer" id="addBeer" aria-label="Přidat pivo">🍺</button>
+    <div class="label">Klikni pro další pivo</div>
+  </div>
+
+  <div class="bottom">
+    <button class="small" id="undo">↶ Zpět</button>
+    <button class="shot" id="addShot">🥃 Panák <b id="shots">0</b></button>
+    <button class="small" id="reset">Vynulovat</button>
+  </div>
+
+<script>
+  const state = JSON.parse(localStorage.getItem('pivo') || '{"beers":0,"shots":0,"history":[]}');
+  const $beers = document.getElementById('beers');
+  const $shots = document.getElementById('shots');
+
+  function render() {
+    $beers.textContent = state.beers;
+    $shots.textContent = state.shots;
+    localStorage.setItem('pivo', JSON.stringify(state));
+  }
+
+  function add(kind) {
+    state[kind]++;
+    state.history.push(kind);
+    if (navigator.vibrate) navigator.vibrate(30);
+    render();
+  }
+
+  document.getElementById('addBeer').onclick = () => add('beers');
+  document.getElementById('addShot').onclick = () => add('shots');
+  document.getElementById('undo').onclick = () => {
+    const last = state.history.pop();
+    if (last) { state[last]--; render(); }
+  };
+  document.getElementById('reset').onclick = () => {
+    if (confirm('Opravdu vynulovat?')) {
+      state.beers = 0; state.shots = 0; state.history = [];
+      render();
+    }
+  };
+
+  render();
+</script>
+</body>
+</html>
