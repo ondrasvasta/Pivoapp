@@ -82,14 +82,15 @@
   </div>
 
 <script>
-  const state = JSON.parse(localStorage.getItem('pivo') || '{"beers":0,"shots":0,"history":[]}');
+  let state = { beers: 0, shots: 0, history: [] };
+  try { state = JSON.parse(localStorage.getItem('pivo')) || state; } catch (e) {}
   const $beers = document.getElementById('beers');
   const $shots = document.getElementById('shots');
 
   function render() {
     $beers.textContent = state.beers;
     $shots.textContent = state.shots;
-    localStorage.setItem('pivo', JSON.stringify(state));
+    try { localStorage.setItem('pivo', JSON.stringify(state)); } catch (e) {}
   }
 
   function add(kind) {
